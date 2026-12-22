@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das verrät dein Browser</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#10243e;--muted:#5b6b80;--line:#d5dde7;--accent:#1757d6;--warn:#c2410c}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1826;--card:#142338;--ink:#e8eef7;--muted:#93a4bb;--line:#263a55;--accent:#6ea0ff;--warn:#fb923c}}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;padding:32px 18px;line-height:1.45}
+main{max-width:640px;margin:auto}header{text-align:center;margin-bottom:24px}
+.badge{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:4px 12px;font-size:.8rem;margin-bottom:10px}
+h1{font-size:1.6rem}.sub{color:var(--muted);margin-top:6px}
+#ip{font:700 clamp(1.6rem,8vw,2.6rem) ui-monospace,monospace;color:var(--accent);text-align:center;margin:14px 0 4px;overflow-wrap:anywhere}
+#count{text-align:center;color:var(--warn);font-weight:600;margin-bottom:8px}
+section{background:var(--card);border-radius:14px;padding:6px 16px 10px;margin-top:18px;box-shadow:0 1px 3px #0001}
+h2{font-size:1rem;padding:12px 0 4px}.hint{color:var(--muted);font-size:.8rem;margin-bottom:4px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+dt{color:var(--muted)}dd{text-align:right;overflow-wrap:anywhere;min-width:0;font-weight:500}
+.tips li{margin:6px 0 6px 18px}footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:26px}
+</style></head><body><main>
+<header><span class="badge">🔍 Aufklärung</span><h1>Das weiß jede Website über dich</h1>
+<p class="sub">Du hast nur einen Link geöffnet – nichts geklickt, nichts eingegeben. Trotzdem sieht diese Seite schon all das:</p></header>
+<div id="ip">wird geladen …</div><div id="count"></div>
+<div id="out"></div>
+<section><h2>🛡️ So schützt du dich</h2><ul class="tips">
+<li>VPN oder Tor nutzen, um IP und Standort zu verbergen</li>
+<li>Browser mit Tracking-Schutz (z. B. Firefox, Brave, Safari)</li>
+<li>Keine unbekannten Links öffnen – schon das Öffnen verrät Daten</li>
+<li>Standort-, Kamera- und Mikrofon-Rechte nur bei Bedarf erlauben</li></ul></section>
+<footer>Diese Seite speichert und sendet nichts. Alles wird nur auf deinem Gerät angezeigt. Für IP und Standort wird einmalig ein öffentlicher Dienst (ipapi.co) abgefragt.</footer>
+</main><script>
+const out=document.getElementById('out');let n=0;
+function sec(t,h,rows){const s=document.createElement('section');s.innerHTML='<h2>'+t+'</h2><p class="hint">'+h+'</p><dl></dl>';const dl=s.querySelector('dl');
+rows.forEach(([k,v])=>{if(v===undefined||v===null||v==='')return;n++;const r=document.createElement('div');r.className='row';r.innerHTML='<dt></dt><dd></dd>';r.children[0].textContent=k;r.children[1].textContent=v;dl.appendChild(r)});out.appendChild(s);upd()}
+function upd(){document.getElementById('count').textContent=n+' Infos über dich gefunden'}
+const ua=navigator.userAgent;
+const os=/Windows/.test(ua)?'Windows':/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Mac/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'Unbekannt';
+const br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Firefox\//.test(ua)?'Firefox':/CriOS|Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Unbekannt';
+const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+sec('📱 Gerät & Browser','Damit erkennt eine Seite, was du benutzt.',[
+['Betriebssystem',os],['Browser',br],['Gerätetyp',/Mobi|iPhone|Android/.test(ua)?'Handy / Tablet':'Computer'],
+['Touchscreen',navigator.maxTouchPoints>0?'Ja ('+navigator.maxTouchPoints+' Punkte)':'Nein'],
+['CPU-Kerne',navigator.hardwareConcurrency],['Arbeitsspeicher',navigator.deviceMemory?'ca. '+navigator.deviceMemory+' GB':undefined],
+['Bildschirm',screen.width+' × '+screen.height+' px'],['Fenstergröße',innerWidth+' × '+innerHeight+' px'],['Pixeldichte',devicePixelRatio+'x'],
+['Dunkelmodus',matchMedia('(prefers-color-scheme: dark)').matches?'An':'Aus']]);
+sec('🌍 Sprache & Zeit','Verrät ziemlich genau, wo du ungefähr lebst.',[
+['Sprache',navigator.language],['Alle Sprachen',(navigator.languages||[]).join(', ')],['Zeitzone',tz],['Uhrzeit bei dir',new Date().toLocaleTimeString('de-DE')]]);
+const c=navigator.connection;
+sec('🔌 Verbindung & Herkunft','Wie du online bist und woher du kamst.',[
+['Online',navigator.onLine?'Ja':'Nein'],['Netz-Typ',c&&c.effectiveType],['Geschätzte Geschwindigkeit',c&&c.downlink?c.downlink+' Mbit/s':undefined],
+['Datensparmodus',c?(c.saveData?'An':'Aus'):undefined],['Kam von',document.referrer||'Direkt (Link getippt/geteilt)'],
+['Cookies erlaubt',navigator.cookieEnabled?'Ja':'Nein'],['„Nicht verfolgen“',navigator.doNotTrack==='1'?'An':'Aus']]);
+let gpu;try{const g=document.createElement('canvas').getContext('webgl');const d=g.getExtension('WEBGL_debug_renderer_info');gpu=d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)}catch(e){}
+let fp;try{const cv=document.createElement('canvas'),x=cv.getContext('2d');x.font='16px Arial';x.fillStyle='#f60';x.fillRect(0,0,80,20);x.fillStyle='#069';x.fillText('Fingerabdruck 😀',2,15);
+let h=0;for(const ch of cv.toDataURL())h=(h*31+ch.charCodeAt(0))|0;fp=(h>>>0).toString(16).toUpperCase()}catch(e){}
+sec('🧬 Digitaler Fingerabdruck','Aus vielen kleinen Details entsteht eine fast eindeutige ID – ganz ohne Cookies.',[['Grafikchip (GPU)',gpu],['Canvas-Fingerabdruck',fp]]);
+if(navigator.getBattery)navigator.getBattery().then(b=>sec('🔋 Akku','Sogar dein Akkustand ist sichtbar.',[['Ladestand',Math.round(b.level*100)+' %'],['Lädt gerade',b.charging?'Ja':'Nein']]));
+fetch('https://ipapi.co/json/').then(r=>r.json()).then(d=>{document.getElementById('ip').textContent=d.ip||'unbekannt';n++;
+sec('📍 Standort (ungefähr, über deine IP)','Ohne GPS – nur über die IP-Adresse. Meist auf die Stadt genau.',[['Stadt',d.city],['Region',d.region],['Land',d.country_name],['Postleitzahl',d.postal],['Internetanbieter',d.org]])})
+.catch(()=>{document.getElementById('ip').textContent='nicht ermittelbar'});
+<\/script></body></html>
