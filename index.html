@@ -53,7 +53,25 @@ let fp;try{const cv=document.createElement('canvas'),x=cv.getContext('2d');x.fon
 let h=0;for(const ch of cv.toDataURL())h=(h*31+ch.charCodeAt(0))|0;fp=(h>>>0).toString(16).toUpperCase()}catch(e){}
 sec('🧬 Digitaler Fingerabdruck','Aus vielen kleinen Details entsteht eine fast eindeutige ID – ganz ohne Cookies.',[['Grafikchip (GPU)',gpu],['Canvas-Fingerabdruck',fp]]);
 if(navigator.getBattery)navigator.getBattery().then(b=>sec('🔋 Akku','Sogar dein Akkustand ist sichtbar.',[['Ladestand',Math.round(b.level*100)+' %'],['Lädt gerade',b.charging?'Ja':'Nein']]));
-fetch('https://ipapi.co/json/').then(r=>r.json()).then(d=>{document.getElementById('ip').textContent=d.ip||'unbekannt';n++;
-sec('📍 Standort (ungefähr, über deine IP)','Ohne GPS – nur über die IP-Adresse. Meist auf die Stadt genau.',[['Stadt',d.city],['Region',d.region],['Land',d.country_name],['Postleitzahl',d.postal],['Internetanbieter',d.org]])})
-.catch(()=>{document.getElementById('ip').textContent='nicht ermittelbar'});
-<\/script></body></html>
+(async()=>{
+  try{
+    let r=await fetch('https://ipapi.co/json/');
+    let d=await r.json();
+    if(d&&d.ip&&!d.error){
+      document.getElementById('ip').textContent=d.ip;n++;
+      sec('📍 Standort (ungefähr, über deine IP)','Ohne GPS – nur über die IP-Adresse. Meist auf die Stadt genau.',[['Stadt',d.city],['Region',d.region],['Land',d.country_name],['Postleitzahl',d.postal],['Internetanbieter',d.org]]);
+      return;
+    }
+  }catch(e){}
+  try{
+    let r=await fetch('https://ipwho.is/');
+    let d=await r.json();
+    if(d&&d.ip&&d.success!==false){
+      document.getElementById('ip').textContent=d.ip;n++;
+      sec('📍 Standort (ungefähr, über deine IP)','Ohne GPS – nur über die IP-Adresse. Meist auf die Stadt genau.',[['Stadt',d.city],['Region',d.region],['Land',d.country],['Postleitzahl',d.postal],['Internetanbieter',d.connection&&d.connection.isp]]);
+      return;
+    }
+  }catch(e){}
+  document.getElementById('ip').textContent='nicht ermittelbar';
+})();
+</script></body></html>
